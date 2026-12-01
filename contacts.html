@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contacts — ANEL Trips</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/contacts.css">
+</head>
+
+<body>
+  <div id="site-header-host"></div>
+
+  <main class="contacts-page">
+    <div class="contacts-inner">
+      <div class="contacts-header">
+        <span class="section-kicker">GET IN TOUCH</span>
+        <h1>Connect With Anas</h1>
+        <p>Have a destination suggestion, feedback on ANEL Trips, or want to collaborate? Reach out on social media or
+          drop a message below.</p>
+      </div>
+
+      <!-- Signature Animated Tooltip Social Icons -->
+      <div class="social-wrapper" aria-label="Social media profiles">
+
+        <a href="https://www.instagram.com/el.khadiri.anas/" target="_blank" rel="noopener noreferrer"
+          class="icon instagram" aria-label="Instagram">
+          <div class="tooltip">Instagram</div>
+          <span><i class="fab fa-instagram"></i></span>
+        </a>
+
+        <a href="https://github.com/Anas-EL-KHADIRI" target="_blank" rel="noopener noreferrer" class="icon github"
+          aria-label="GitHub">
+          <div class="tooltip">GitHub</div>
+          <span><i class="fab fa-github"></i></span>
+        </a>
+
+        <a href="https://www.linkedin.com/in/anas-el-khadiri/" target="_blank" rel="noopener noreferrer"
+          class="icon linkedin" aria-label="LinkedIn">
+          <div class="tooltip">LinkedIn</div>
+          <span><i class="fab fa-linkedin-in"></i></span>
+        </a>
+      </div>
+
+      <!-- Interactive Contact Message Card -->
+      <section class="contact-card">
+        <h2><i class="fa-solid fa-paper-plane" style="color:var(--accent)"></i> Send a Message</h2>
+        <form id="contactForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cName">Your Name</label>
+              <input type="text" id="cName" required placeholder="Your full name">
+            </div>
+            <div class="form-group">
+              <label for="cEmail">Email Address</label>
+              <input type="email" id="cEmail" required placeholder="you@example.com">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="cTopic">Topic</label>
+            <select id="cTopic">
+              <option value="Destination Request">Suggest a New Country</option>
+              <option value="Ticket Support">Flight &amp; Ticket Inquiry</option>
+              <option value="Collaboration">Project Collaboration</option>
+              <option value="Feedback">General Feedback</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="cMessage">Message</label>
+            <textarea id="cMessage" rows="4" required placeholder="Write your message here..."></textarea>
+          </div>
+          <button type="submit" class="btn-full">Send Message</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="js/countries-data.js"></script>
+  <script src="js/shared.js"></script>
+  <script>
+    window.ANEL.renderHeader("contacts");
+    window.ANEL.renderFooter();
+
+    const session = window.ANEL.getSession();
+    if (session) {
+      document.getElementById("cName").value = session.fullName;
+    }
+    document.addEventListener("anel:sessionReady", () => {
+      const user = window.ANEL.getSession();
+      if (user) {
+        if (!document.getElementById("cName").value) document.getElementById("cName").value = user.full_name;
+        if (!document.getElementById("cEmail").value && user.email) document.getElementById("cEmail").value = user.email;
+      }
+    });
+
+    document.getElementById("contactForm").addEventListener("submit", function (e) {
+    document.getElementById("contactForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const btn = this.querySelector("button[type='submit']");
+      const name = document.getElementById("cName").value.trim();
+      const email = document.getElementById("cEmail").value.trim();
+      const topic = document.getElementById("cTopic").value;
+      const message = document.getElementById("cMessage").value.trim();
+      if (!name || !email || !message) return;
+
+      const messages = JSON.parse(localStorage.getItem("anel_messages_v1") || "[]");
+      messages.unshift({ name, email, topic, message, sentAt: new Date().toISOString() });
+      localStorage.setItem("anel_messages_v1", JSON.stringify(messages));
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+
+      this.reset();
+      window.ANEL.showToast(`Thanks ${name}! Your message has been sent.`, "success");
+      try {
+        const res = await window.ANEL.apiFetch("/api/contacts", {
+          method: "POST",
+          body: JSON.stringify({ name, email, topic, message })
+        });
+        this.reset();
+        const modeText =
+          res.email && res.email.mode === "smtp"
+            ? "Email sent directly to Anas!"
+            : "Saved to database & Admin Inbox!";
+        window.ANEL.showToast(`Thanks ${name}! ${modeText}`, "success");
+      } catch (err) {
+        window.ANEL.showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "Send Message";
+      }
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,159 @@
+/* ==========================================================================
+   ANEL TRIPS — Contacts Page (bg.jpg + Animated Tooltip Social Icons)
+   ========================================================================== */
+
+.contacts-page {
+  min-height: calc(100vh - 105px);
+  padding: calc(var(--header-height) + 48px) clamp(16px, 5vw, 48px) 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, rgba(7, 8, 13, 0.72), rgba(7, 8, 13, 0.9)),
+              url("../assets/bg.jpg") center / cover no-repeat fixed;
+}
+
+.contacts-inner {
+  max-width: 760px;
+  width: 100%;
+  text-align: center;
+}
+
+.section-kicker {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.contacts-header h1 {
+  margin: 0 0 10px;
+  font-size: clamp(2rem, 4.5vw, 3rem);
+}
+
+.contacts-header p {
+  margin: 0 auto 44px;
+  max-width: 560px;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+
+/* Signature Social Icons with Pop-up Tooltips */
+.social-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 26px;
+  margin-bottom: 52px;
+  padding-top: 28px;
+}
+
+.social-wrapper .icon {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+
+.social-wrapper .icon span {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0e101c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.55rem;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+  transition: transform 0.3s ease, background 0.3s ease, color 0.3s ease;
+}
+
+.social-wrapper .icon:hover span {
+  transform: translateY(-4px) scale(1.06);
+}
+
+.social-wrapper .icon .tooltip {
+  position: absolute;
+  top: -54px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  color: #0e101c;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+  transition: opacity 0.3s ease, top 0.3s ease;
+}
+
+.social-wrapper .icon .tooltip::before {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.social-wrapper .icon:hover .tooltip {
+  top: -64px;
+  opacity: 1;
+}
+
+.social-wrapper .icon.facebook:hover span,
+.social-wrapper .icon.facebook:hover .tooltip {
+  background: #3b5999;
+  color: #fff;
+}
+
+.social-wrapper .icon.twitter:hover span,
+.social-wrapper .icon.twitter:hover .tooltip {
+  background: #111;
+  color: #fff;
+}
+
+.social-wrapper .icon.instagram:hover span,
+.social-wrapper .icon.instagram:hover .tooltip {
+  background: #e1306c;
+  color: #fff;
+}
+
+.social-wrapper .icon.github:hover span,
+.social-wrapper .icon.github:hover .tooltip {
+  background: #2b3137;
+  color: #fff;
+}
+
+.social-wrapper .icon.linkedin:hover span,
+.social-wrapper .icon.linkedin:hover .tooltip {
+  background: #0077b5;
+  color: #fff;
+}
+
+/* Message Form Card */
+.contact-card {
+  text-align: left;
+  padding: 30px;
+  border-radius: var(--radius-lg);
+  background: rgba(16, 19, 32, 0.86);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-lg);
+}
+
+.contact-card h2 {
+  margin: 0 0 20px;
+  font-size: 1.35rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

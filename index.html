@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ANEL Trips — World Cultural Explorer</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+  <div id="site-header-host"></div>
+
+  <!-- Full-Screen Hero Carousel (signature ANEL Trips experience) -->
+  <section class="carousel" id="heroCarousel" aria-label="Featured Destinations Carousel">
+    <div class="list" id="carouselList"></div>
+
+    <!-- Thumbnail Strip -->
+    <div class="thumbnail" id="carouselThumbnails"></div>
+
+    <!-- Controls & Slide Indicator -->
+    <div class="arrows">
+      <button type="button" id="prev" aria-label="Previous destination">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <button type="button" id="next" aria-label="Next destination">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+      <button type="button" id="toggleAuto" class="auto-btn" aria-label="Pause or resume slideshow" title="Pause / Resume Auto-Play">
+        <i class="fa-solid fa-pause"></i>
+      </button>
+      <span class="slide-counter" id="slideCounter">01 / 13</span>
+    </div>
+
+    <!-- Scroll Down Cue -->
+    <a href="#destinations" class="scroll-cue" aria-label="Explore all destinations">
+      <span>Explore All 13</span>
+      <i class="fa-solid fa-arrow-down"></i>
+    </a>
+
+    <!-- Running Time Progress Bar -->
+    <div class="time" id="carouselTime"></div>
+  </section>
+
+  <!-- Destination Directory Section -->
+  <section class="destinations-section" id="destinations">
+    <div class="section-container">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">CURATED ATLAS</span>
+          <h2>Explore All 13 Destinations</h2>
+          <p>
+            Dive into traditional attire, authentic music &amp; video recordings, signature dishes, and local currencies across every country on ANEL Trips.
+          </p>
+        </div>
+
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" id="destSearch" placeholder="Search country, capital, dish..." aria-label="Search destinations">
+        </div>
+      </div>
+
+      <div class="region-filters" id="regionFilters" role="tablist" aria-label="Filter by region">
+        <button type="button" class="filter-chip active" data-region="All">All (13)</button>
+        <button type="button" class="filter-chip" data-region="Asia">Asia</button>
+        <button type="button" class="filter-chip" data-region="Europe">Europe</button>
+        <button type="button" class="filter-chip" data-region="Middle East & North Africa">Middle East &amp; North Africa</button>
+        <button type="button" class="filter-chip" data-region="Americas">Americas</button>
+      </div>
+
+      <div class="destinations-grid" id="destinationsGrid"></div>
+    </div>
+  </section>
+
+  <div id="site-footer-host"></div>
+
+  <script src="js/countries-data.js"></script>
+  <script src="js/shared.js"></script>
+  <script src="js/carousel.js"></script>
+</body>
+</html>

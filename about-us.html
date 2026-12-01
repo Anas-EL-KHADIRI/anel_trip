@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us — ANEL Trips</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/about.css">
+</head>
+<body>
+  <div id="site-header-host"></div>
+
+  <main class="about-page">
+    <div class="about-container">
+      <!-- Intro Hero -->
+      <section class="about-hero">
+        <img src="assets/logo.jpg" alt="ANEL Trips Avatar" class="about-avatar">
+        <div>
+          <span class="about-kicker">ABOUT ANEL TRIPS</span>
+          <h1>Built by <span>Anas El Khadiri</span></h1>
+          <p>
+            <strong>ANEL Trips</strong> started as my very first JavaScript web project—a full-screen travel carousel celebrating world cultures through traditional clothing, music, gastronomy, and currency. This recreated edition preserves all the original photos, audio tracks, and videos while elevating the design and completing all 13 destinations.
+          </p>
+          <div class="tech-badges">
+            <span><i class="fa-brands fa-html5"></i> Semantic HTML5</span>
+            <span><i class="fa-brands fa-css3-alt"></i> Modern CSS3</span>
+            <span><i class="fa-brands fa-js"></i> Vanilla JavaScript</span>
+            <span><i class="fa-solid fa-database"></i> LocalStorage State</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats Strip -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <strong>13</strong>
+          <span>World Destinations</span>
+        </div>
+        <div class="stat-card">
+          <strong>4</strong>
+          <span>Cultural Pillars per Country</span>
+        </div>
+        <div class="stat-card">
+          <strong>60</strong>
+          <span>Original Media Assets</span>
+        </div>
+        <div class="stat-card">
+          <strong>100%</strong>
+          <span>Pure Vanilla Web</span>
+        </div>
+      </section>
+
+      <!-- Projects Showcase (honoring original Completed & Uncompleted sections) -->
+      <section class="projects-grid">
+        <div class="project-column">
+          <h2><i class="fa-solid fa-circle-check" style="color:var(--success)"></i> Completed Projects</h2>
+
+          <article class="project-card">
+            <div class="project-card-head">
+              <h3>ANEL Trips</h3>
+              <span class="status-badge done">Live &amp; Upgraded</span>
+            </div>
+            <p>
+              An interactive world cultural explorer featuring an animated full-screen carousel, searchable 13-country atlas, decorated traditional music &amp; cultural guides, ticket booking simulator, and traveler passport.
+            </p>
+            <a href="index.html" class="project-link">
+              Launch ANEL Trips <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </article>
+        </div>
+
+        <div class="project-column">
+          <h2><i class="fa-solid fa-hammer" style="color:var(--accent)"></i> Uncompleted / In-Progress Projects</h2>
+
+          <article class="project-card">
+            <div class="project-card-head">
+              <h3>ANEL Store</h3>
+              <span class="status-badge wip">In Development</span>
+            </div>
+            <p>
+              An upcoming e-commerce storefront concept envisioned alongside ANEL Trips—designed for clean product browsing, cart management, and modern storefront interactions.
+            </p>
+            <a href="contacts.html" class="project-link muted">
+              Follow Updates on Contacts <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-host"></div>
+
+  <script src="js/countries-data.js"></script>
+  <script src="js/shared.js"></script>
+  <script>
+    window.ANEL.renderHeader("about");
+    window.ANEL.renderFooter();
+  </script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In — ANEL Trips</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-body">
+  <div class="auth-card">
+    <form class="auth-form" id="loginForm" novalidate>
+      <header class="auth-mini-header">
+        <a href="index.html" class="auth-logo" title="Back to ANEL Trips">
+          <img src="assets/logo.jpg" alt="ANEL Trips Logo">
+        </a>
+        <nav class="auth-mini-nav">
+          <a href="index.html">Home</a>
+          <a href="contacts.html">Contacts</a>
+          <a href="about-us.html">About Us</a>
+        </nav>
+      </header>
+
+      <div class="auth-heading">
+        <span class="auth-kicker">WELCOME BACK</span>
+        <h1>LOG IN</h1>
+      </div>
+
+      <div class="auth-error" id="authError" role="alert"></div>
+
+      <div class="auth-field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" autocomplete="username" placeholder="Enter your username" required>
+      </div>
+
+      <div class="auth-field">
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Enter your password" required>
+          <button type="button" class="toggle-pw" data-target="password" aria-label="Show password">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="auth-row">
+        <button type="button" class="forgot-link" id="forgotPwBtn">Forgot password?</button>
+      </div>
+
+      <button type="submit" class="btn-auth-submit">
+        <i class="fa-solid fa-right-to-bracket"></i> Log In
+      </button>
+
+      <button type="button" class="btn-auth-demo" id="demoLoginBtn">
+        <i class="fa-solid fa-compass"></i> Continue as Demo Explorer
+      </button>
+
+      <div class="auth-switch">
+        <span>New to ANEL Trips?</span>
+        <a href="signin.html" class="btn-auth-alt">Create Account</a>
+      </div>
+    </form>
+  </div>
+
+  <script src="js/countries-data.js"></script>
+  <script src="js/shared.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
