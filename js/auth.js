@@ -1,5 +1,4 @@
 /* ==========================================================================
-   ANEL TRIPS — Login & Sign Up Interactive Controller (localStorage Auth)
    ANEL TRIPS — Full-Stack Login, Sign Up & Password Reset Controller
    ========================================================================== */
 
@@ -34,7 +33,6 @@
   // Login Form
   const loginForm = document.getElementById("loginForm");
   if (loginForm) {
-    loginForm.addEventListener("submit", (e) => {
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       clearError();
@@ -47,10 +45,6 @@
         return;
       }
 
-      const res = window.ANEL.loginUser({ username, password });
-      if (!res.ok) {
-        showError(res.error + " Tip: Create an account or try Demo Explorer.");
-        return;
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Signing in...';
 
@@ -65,19 +59,8 @@
         submitBtn.disabled = false;
         submitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Log In';
       }
-
-      window.ANEL.showToast(`Welcome back, ${res.user.fullName}!`, "success");
-      setTimeout(() => {
-        window.location.href = "index.html";
-      }, 600);
     });
 
-    document.getElementById("demoLoginBtn")?.addEventListener("click", () => {
-      const demo = window.ANEL.loginDemo();
-      window.ANEL.showToast(`Signed in as ${demo.fullName}!`, "success");
-      setTimeout(() => {
-        window.location.href = "index.html";
-      }, 500);
     document.getElementById("demoLoginBtn")?.addEventListener("click", async () => {
       clearError();
       try {
@@ -106,16 +89,12 @@
         <div class="anel-modal">
           <button type="button" class="anel-modal-close" aria-label="Close">&times;</button>
           <span class="modal-kicker">ACCOUNT RECOVERY</span>
-          <h2>Reset Local Password</h2>
           <h2>Reset Account Password</h2>
           <p class="modal-desc">
-            Accounts are stored locally in your browser. Enter your registered username and choose a new password.
             Enter your registered username or email and choose a new password (saved securely with PBKDF2 hashing in SQLite).
           </p>
           <form id="resetPwForm">
             <div class="form-group">
-              <label for="resetUser">Username</label>
-              <input type="text" id="resetUser" required placeholder="Your username">
               <label for="resetUser">Username or Email</label>
               <input type="text" id="resetUser" required placeholder="Your username or email">
             </div>
@@ -128,16 +107,8 @@
         </div>
       `;
       backdrop.querySelector(".anel-modal-close").onclick = () => backdrop.classList.remove("open");
-      backdrop.querySelector("#resetPwForm").onsubmit = (ev) => {
       backdrop.querySelector("#resetPwForm").onsubmit = async (ev) => {
         ev.preventDefault();
-        const uname = backdrop.querySelector("#resetUser").value.trim().toLowerCase();
-        const newPw = backdrop.querySelector("#resetNewPw").value;
-        const users = JSON.parse(localStorage.getItem("anel_users_v1") || "[]");
-        const found = users.find((u) => u.username.toLowerCase() === uname);
-        if (!found) {
-          window.ANEL.showToast("No account found with that username.", "error");
-          return;
         const username = backdrop.querySelector("#resetUser").value.trim();
         const newPassword = backdrop.querySelector("#resetNewPw").value;
         try {
@@ -147,10 +118,6 @@
         } catch (err) {
           window.ANEL.showToast(err.message, "error");
         }
-        found.password = newPw;
-        localStorage.setItem("anel_users_v1", JSON.stringify(users));
-        backdrop.classList.remove("open");
-        window.ANEL.showToast("Password updated! You can now log in.", "success");
       };
       backdrop.classList.add("open");
     });
@@ -159,7 +126,6 @@
   // Sign Up Form
   const signupForm = document.getElementById("signupForm");
   if (signupForm) {
-    signupForm.addEventListener("submit", (e) => {
     signupForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       clearError();
@@ -187,10 +153,6 @@
         return;
       }
 
-      const res = window.ANEL.registerUser({ fullName, username, password });
-      if (!res.ok) {
-        showError(res.error);
-        return;
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creating account...';
 
@@ -205,11 +167,6 @@
         submitBtn.disabled = false;
         submitBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Create Account';
       }
-
-      window.ANEL.showToast(`Account created! Welcome, ${res.user.fullName}!`, "success");
-      setTimeout(() => {
-        window.location.href = "index.html";
-      }, 650);
     });
   }
 })();

@@ -66,13 +66,6 @@
     `;
 
     document.getElementById("heroBookBtn").onclick = () => window.ANEL.openBookingModal(country);
-    document.getElementById("heroSaveBtn").onclick = () => {
-      const savedNow = window.ANEL.toggleSaved(country.slug);
-      renderHero();
-      window.ANEL.showToast(
-        savedNow ? `Saved ${country.name} to My Trips!` : `Removed ${country.name} from saved list.`,
-        savedNow ? "success" : "info"
-      );
     document.getElementById("heroSaveBtn").onclick = async () => {
       try {
         const savedNow = await window.ANEL.toggleSaved(country.slug);
@@ -151,7 +144,7 @@
             <i class="fa-solid fa-volume-high"></i>
           </button>
         </div>
-        <audio preload="metadata" data-music-audio>
+        <audio preload="none" data-music-audio>
           <source src="${item.src}" type="${mime}">
         </audio>
       </div>

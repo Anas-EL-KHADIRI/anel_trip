@@ -86,10 +86,6 @@
     window.ANEL.renderHeader("contacts");
     window.ANEL.renderFooter();
 
-    const session = window.ANEL.getSession();
-    if (session) {
-      document.getElementById("cName").value = session.fullName;
-    }
     document.addEventListener("anel:sessionReady", () => {
       const user = window.ANEL.getSession();
       if (user) {
@@ -98,7 +94,6 @@
       }
     });
 
-    document.getElementById("contactForm").addEventListener("submit", function (e) {
     document.getElementById("contactForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       const btn = this.querySelector("button[type='submit']");
@@ -108,14 +103,9 @@
       const message = document.getElementById("cMessage").value.trim();
       if (!name || !email || !message) return;
 
-      const messages = JSON.parse(localStorage.getItem("anel_messages_v1") || "[]");
-      messages.unshift({ name, email, topic, message, sentAt: new Date().toISOString() });
-      localStorage.setItem("anel_messages_v1", JSON.stringify(messages));
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
 
-      this.reset();
-      window.ANEL.showToast(`Thanks ${name}! Your message has been sent.`, "success");
       try {
         const res = await window.ANEL.apiFetch("/api/contacts", {
           method: "POST",

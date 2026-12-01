@@ -340,18 +340,11 @@
     renderDestinationsGrid();
   });
 
-  gridDom.addEventListener("click", (e) => {
   gridDom.addEventListener("click", async (e) => {
     const saveBtn = e.target.closest("[data-save-slug]");
     if (saveBtn) {
       const slug = saveBtn.dataset.saveSlug;
       const country = countries.find((c) => c.slug === slug);
-      const isNowSaved = window.ANEL.toggleSaved(slug);
-      renderDestinationsGrid();
-      window.ANEL.showToast(
-        isNowSaved ? `Saved ${country.name} to My Trips!` : `Removed ${country.name} from saved list.`,
-        isNowSaved ? "success" : "info"
-      );
       try {
         const isNowSaved = await window.ANEL.toggleSaved(slug);
         if (isNowSaved === null) return;

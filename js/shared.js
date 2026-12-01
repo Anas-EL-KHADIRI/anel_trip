@@ -1,17 +1,9 @@
 /* ==========================================================================
-   ANEL TRIPS — Shared State, Auth, Bookings, Bookmarks, Subscribe & UI
-   Works identically over file:// and http:// using localStorage
    ANEL TRIPS — Full-Stack API Client, Shared UI, Checkout & Payment Modal
-   Talks to the FastAPI + SQLite backend (/api/*) with session cookies + JWT/token
+   Talks to the FastAPI + SQLite backend (/api/*) with session cookies + token
    ========================================================================== */
 
 (function () {
-  const KEYS = {
-    USERS: "anel_users_v1",
-    SESSION: "anel_session_v1",
-    BOOKINGS: "anel_bookings_v1",
-    SAVED: "anel_saved_v1",
-    SUBSCRIBER: "anel_subscriber_v1"
   const TOKEN_KEY = "anel_auth_token_v2";
   const SUB_KEY = "anel_subscribed_v2";
 
@@ -29,24 +21,16 @@
     health: null
   };
 
-  function readJSON(key, fallback) {
   function getToken() {
     try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
       return localStorage.getItem(TOKEN_KEY) || "";
     } catch {
-      return fallback;
       return "";
     }
   }
 
-  function writeJSON(key, value) {
   function setToken(token) {
     try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch (e) {
-      console.warn("Storage write failed:", e);
       if (token) localStorage.setItem(TOKEN_KEY, token);
       else localStorage.removeItem(TOKEN_KEY);
     } catch {}
@@ -126,16 +110,9 @@
       toast.style.transform = "translateX(20px)";
       toast.style.transition = "all 0.25s ease";
       setTimeout(() => toast.remove(), 260);
-    }, 3400);
     }, 3800);
   }
 
-  function escapeHTML(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
   /* ---- Session Hydration ---- */
   async function refreshSession() {
     try {
@@ -157,9 +134,6 @@
     return state;
   }
 
-  /* ---- Auth Helpers ---- */
-  function getUsers() {
-    return readJSON(KEYS.USERS, []);
   /* ---- Auth API ---- */
   async function registerUser({ fullName, username, email, password }) {
     const data = await apiFetch("/api/auth/register", {
@@ -176,8 +150,6 @@
     return data;
   }
 
-  function getSession() {
-    return readJSON(KEYS.SESSION, null);
   async function loginUser({ username, password }) {
     const data = await apiFetch("/api/auth/login", {
       method: "POST",
@@ -188,14 +160,10 @@
     return data;
   }
 
-  function setSession(user) {
-    writeJSON(KEYS.SESSION, user);
   async function loginDemo() {
     return loginUser({ username: "explorer", password: "explorer123" });
   }
 
-  function clearSession() {
-    localStorage.removeItem(KEYS.SESSION);
   async function logoutUser() {
     try {
       await apiFetch("/api/auth/logout", { method: "POST" });
@@ -208,23 +176,6 @@
     document.dispatchEvent(new CustomEvent("anel:sessionReady", { detail: state }));
   }
 
-  function registerUser({ fullName, username, password }) {
-    const users = getUsers();
-    const normalized = username.trim().toLowerCase();
-    if (users.some((u) => u.username.toLowerCase() === normalized)) {
-      return { ok: false, error: "That username is already registered." };
-    }
-    const newUser = {
-      id: "u_" + Date.now(),
-      fullName: fullName.trim(),
-      username: username.trim(),
-      password,
-      createdAt: new Date().toISOString()
-    };
-    users.push(newUser);
-    writeJSON(KEYS.USERS, users);
-    setSession({ id: newUser.id, fullName: newUser.fullName, username: newUser.username });
-    return { ok: true, user: newUser };
   async function resetPassword({ username, newPassword }) {
     return apiFetch("/api/auth/reset-password", {
       method: "POST",
@@ -232,42 +183,11 @@
     });
   }
 
-  function loginUser({ username, password }) {
-    const users = getUsers();
-    const normalized = username.trim().toLowerCase();
-    const match = users.find(
-      (u) => u.username.toLowerCase() === normalized && u.password === password
-    );
-    if (!match) {
-      return { ok: false, error: "Invalid username or password." };
-    }
-    setSession({ id: match.id, fullName: match.fullName, username: match.username });
-    return { ok: true, user: match };
-  }
-
-  function loginDemo() {
-    const demo = { id: "demo_traveler", fullName: "Anas Explorer", username: "explorer" };
-    setSession(demo);
-    return demo;
-  }
-
-  /* ---- Saved Destinations ---- */
   /* ---- Saved Destinations API ---- */
   function getSavedSlugs() {
-    return readJSON(KEYS.SAVED, []);
     return state.savedSlugs;
   }
 
-  function toggleSaved(slug) {
-    const list = getSavedSlugs();
-    const idx = list.indexOf(slug);
-    let saved;
-    if (idx >= 0) {
-      list.splice(idx, 1);
-      saved = false;
-    } else {
-      list.push(slug);
-      saved = true;
   async function toggleSaved(slug) {
     if (!state.user) {
       showToast("Please log in to save destinations to your account.", "info");
@@ -276,35 +196,20 @@
       }, 900);
       return null;
     }
-    writeJSON(KEYS.SAVED, list);
     const data = await apiFetch(`/api/saved/${encodeURIComponent(slug)}/toggle`, {
       method: "POST"
     });
     state.savedSlugs = data.saved_slugs || [];
     renderHeaderActions();
-    return saved;
     document.dispatchEvent(new CustomEvent("anel:savedChanged"));
     return data.saved;
   }
 
-  /* ---- Bookings ---- */
   /* ---- Bookings API ---- */
   function getBookings() {
-    return readJSON(KEYS.BOOKINGS, []);
     return state.bookings;
   }
 
-  function addBooking(booking) {
-    const bookings = getBookings();
-    const record = {
-      ref: "ANEL-" + Math.random().toString(36).substring(2, 7).toUpperCase(),
-      createdAt: new Date().toISOString(),
-      ...booking
-    };
-    bookings.unshift(record);
-    writeJSON(KEYS.BOOKINGS, bookings);
-    renderHeaderActions();
-    return record;
   async function cancelBooking(ref) {
     const data = await apiFetch(`/api/bookings/${encodeURIComponent(ref)}/cancel`, {
       method: "POST"
@@ -313,16 +218,8 @@
     return data;
   }
 
-  function cancelBooking(ref) {
-    const next = getBookings().filter((b) => b.ref !== ref);
-    writeJSON(KEYS.BOOKINGS, next);
-    renderHeaderActions();
-  }
-
-  /* ---- Newsletter Subscriber ---- */
   /* ---- Newsletter API ---- */
   function getSubscriber() {
-    return readJSON(KEYS.SUBSCRIBER, null);
     try {
       const raw = localStorage.getItem(SUB_KEY);
       return raw ? JSON.parse(raw) : null;
@@ -331,10 +228,6 @@
     }
   }
 
-  function saveSubscriber(email, interest) {
-    const sub = { email: email.trim(), interest, subscribedAt: new Date().toISOString() };
-    writeJSON(KEYS.SUBSCRIBER, sub);
-    return sub;
   async function subscribeNewsletter(email, interest) {
     const data = await apiFetch("/api/subscribe", {
       method: "POST",
@@ -389,10 +282,6 @@
     const actions = document.getElementById("headerActions");
     if (!actions) return;
 
-    const session = getSession();
-    const bookings = getBookings();
-    const saved = getSavedSlugs();
-    const tripCount = bookings.length + saved.length;
     const user = state.user;
     const navAdmin = document.getElementById("navAdminLink");
     if (navAdmin) {
@@ -411,8 +300,6 @@
     `;
 
     let authHTML;
-    if (session) {
-      const initials = (session.fullName || session.username || "AT")
     if (user) {
       const initials = (user.full_name || user.username || "AT")
         .split(/\s+/)
@@ -423,14 +310,11 @@
         <div class="user-menu">
           <button type="button" class="user-avatar-btn" id="userMenuToggle">
             <span class="user-initials">${escapeHTML(initials)}</span>
-            <span class="hide-mobile">${escapeHTML(session.username)}</span>
             <span class="hide-mobile">${escapeHTML(user.username)}</span>
             <i class="fa-solid fa-chevron-down" style="font-size:0.7rem;opacity:0.7"></i>
           </button>
           <div class="user-dropdown" id="userDropdown">
             <div class="user-dropdown-header">
-              <strong>${escapeHTML(session.fullName)}</strong>
-              <small>@${escapeHTML(session.username)}</small>
               <strong>${escapeHTML(user.full_name)}</strong>
               <small>@${escapeHTML(user.username)} ${user.role === "admin" ? "· Admin" : ""}</small>
             </div>
@@ -440,11 +324,9 @@
                 : ""
             }
             <button type="button" id="dropdownTripsBtn">
-              <i class="fa-solid fa-ticket"></i> My Bookings (${bookings.length})
               <i class="fa-solid fa-ticket"></i> My Bookings (${state.bookings.length})
             </button>
             <button type="button" id="dropdownSavedBtn">
-              <i class="fa-solid fa-heart"></i> Saved Destinations (${saved.length})
               <i class="fa-solid fa-heart"></i> Saved Destinations (${state.savedSlugs.length})
             </button>
             <button type="button" class="logout-btn" id="logoutBtn">
@@ -469,19 +351,10 @@
       </button>
     `;
 
-    const tripsTrigger = document.getElementById("openTripsBtn");
-    if (tripsTrigger) tripsTrigger.addEventListener("click", () => openTripsModal("bookings"));
     document.getElementById("openTripsBtn")?.addEventListener("click", () => openTripsModal("bookings"));
     document.getElementById("mobileMenuToggle")?.addEventListener("click", () => {
       document.getElementById("navLinks")?.classList.toggle("mobile-open");
     });
-
-    const menuToggle = document.getElementById("mobileMenuToggle");
-    if (menuToggle) {
-      menuToggle.addEventListener("click", () => {
-        document.getElementById("navLinks")?.classList.toggle("mobile-open");
-      });
-    }
 
     const userToggle = document.getElementById("userMenuToggle");
     const dropdown = document.getElementById("userDropdown");
@@ -498,9 +371,6 @@
     });
     document.getElementById("dropdownTripsBtn")?.addEventListener("click", () => openTripsModal("bookings"));
     document.getElementById("dropdownSavedBtn")?.addEventListener("click", () => openTripsModal("saved"));
-    document.getElementById("logoutBtn")?.addEventListener("click", () => {
-      clearSession();
-      renderHeaderActions();
     document.getElementById("logoutBtn")?.addEventListener("click", async () => {
       await logoutUser();
       showToast("You have been logged out.", "info");
@@ -537,14 +407,12 @@
         <span class="modal-kicker">ANEL TRIPS NEWSLETTER</span>
         <h2>Subscribe for Travel Drops</h2>
         <p class="modal-desc">
-          Get curated cultural guides, seasonal flight deals, and new destination stories directly from Anas.
           Saved directly to our database with instant welcome email delivery.
         </p>
         <form id="subscribeForm">
           <div class="form-group">
             <label for="subEmail">Email Address</label>
             <input type="email" id="subEmail" required placeholder="traveler@example.com" value="${
-              existing ? escapeHTML(existing.email) : ""
               existing ? escapeHTML(existing.email) : state.user?.email ? escapeHTML(state.user.email) : ""
             }">
           </div>
@@ -555,7 +423,6 @@
               ${options}
             </select>
           </div>
-          <button type="submit" class="btn-full">
           <button type="submit" class="btn-full" id="subSubmitBtn">
             <i class="fa-solid fa-paper-plane"></i> ${existing ? "Update Subscription" : "Subscribe Now"}
           </button>
@@ -564,17 +431,11 @@
     `;
 
     backdrop.querySelector(".anel-modal-close").onclick = () => backdrop.classList.remove("open");
-    backdrop.querySelector("#subscribeForm").onsubmit = (e) => {
     backdrop.querySelector("#subscribeForm").onsubmit = async (e) => {
       e.preventDefault();
-      const email = backdrop.querySelector("#subEmail").value;
       const btn = backdrop.querySelector("#subSubmitBtn");
       const email = backdrop.querySelector("#subEmail").value.trim();
       const interest = backdrop.querySelector("#subInterest").value;
-      saveSubscriber(email, interest);
-      backdrop.classList.remove("open");
-      showToast(`Subscribed ${email} for ${interest} updates!`, "success");
-      document.dispatchEvent(new CustomEvent("anel:subscribed"));
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Subscribing...';
       try {
@@ -609,8 +470,6 @@
     }
 
     function renderContent(tab) {
-      const bookings = getBookings();
-      const savedSlugs = getSavedSlugs();
       if (!state.user) {
         backdrop.innerHTML = `
           <div class="anel-modal" style="text-align:center;">
@@ -638,9 +497,6 @@
                   (b) => `
                 <div class="saved-item">
                   <div class="saved-item-info">
-                    <strong>${escapeHTML(b.countryName)} · ${escapeHTML(b.cabin)}</strong>
-                    <small>Ref: ${escapeHTML(b.ref)} · ${escapeHTML(b.departDate)} → ${escapeHTML(b.returnDate)}</small>
-                    <small>${b.travelers} traveler(s) · Total: $${Number(b.totalPrice).toLocaleString()}</small>
                     <strong>${escapeHTML(b.country_name)} · ${escapeHTML(b.cabin_class)}</strong>
                     <small>Ref: ${escapeHTML(b.booking_ref)} · ${escapeHTML(b.depart_date)} → ${escapeHTML(b.return_date)}</small>
                     <small>
@@ -649,8 +505,6 @@
                     </small>
                   </div>
                   <div class="saved-item-actions">
-                    <a href="country.html?c=${encodeURIComponent(b.countrySlug)}" class="btn-mini">Guide</a>
-                    <button type="button" class="btn-mini danger" data-cancel-ref="${escapeHTML(b.ref)}">Cancel</button>
                     <a href="country.html?c=${encodeURIComponent(b.country_slug)}" class="btn-mini">Guide</a>
                     ${
                       b.status === "confirmed"
@@ -666,7 +520,6 @@
 
       const savedHTML =
         savedSlugs.length === 0
-          ? `<div class="empty-state"><i class="fa-regular fa-heart" style="font-size:1.8rem;margin-bottom:8px;display:block;color:var(--accent)"></i>No saved destinations yet. Tap the heart icon on any country card to save it here.</div>`
           ? `<div class="empty-state"><i class="fa-regular fa-heart" style="font-size:1.8rem;margin-bottom:8px;display:block;color:var(--accent)"></i>No saved destinations yet. Tap the heart icon on any country card to save it to your account.</div>`
           : `<div class="saved-list">
               ${savedSlugs
@@ -692,7 +545,6 @@
       backdrop.innerHTML = `
         <div class="anel-modal">
           <button type="button" class="anel-modal-close" aria-label="Close">&times;</button>
-          <span class="modal-kicker">TRAVELER PASSPORT</span>
           <span class="modal-kicker">TRAVELER PASSPORT · DATABASE SYNCED</span>
           <h2>My ANEL Trips</h2>
           <div style="display:flex;gap:8px;margin:14px 0 10px;">
@@ -712,10 +564,6 @@
       backdrop.querySelector("#tabSaved").onclick = () => renderContent("saved");
 
       backdrop.querySelectorAll("[data-cancel-ref]").forEach((btn) => {
-        btn.onclick = () => {
-          cancelBooking(btn.dataset.cancelRef);
-          showToast("Booking cancelled.", "info");
-          renderContent("bookings");
         btn.onclick = async () => {
           btn.disabled = true;
           try {
@@ -730,12 +578,9 @@
       });
 
       backdrop.querySelectorAll("[data-remove-saved]").forEach((btn) => {
-        btn.onclick = () => {
-          toggleSaved(btn.dataset.removeSaved);
         btn.onclick = async () => {
           await toggleSaved(btn.dataset.removeSaved);
           renderContent("saved");
-          document.dispatchEvent(new CustomEvent("anel:savedChanged"));
         };
       });
     }
@@ -744,7 +589,6 @@
     backdrop.classList.add("open");
   }
 
-  /* ---- Shared Ticket Booking Modal ---- */
   /* ---- Card Formatting & Brand Helpers ---- */
   function detectCardBrand(num) {
     const d = num.replace(/\D/g, "");
@@ -783,34 +627,13 @@
       });
     }
 
-    const session = getSession();
     const user = state.user;
     const today = new Date();
     const departDefault = new Date(today.getTime() + 14 * 86400000).toISOString().split("T")[0];
     const returnDefault = new Date(today.getTime() + 21 * 86400000).toISOString().split("T")[0];
-
     const multipliers = { Economy: 1, Business: 1.85, "First Class": 2.9 };
     const stripeActive = state.health && state.health.payment_mode === "stripe";
 
-    backdrop.innerHTML = `
-      <div class="anel-modal">
-        <button type="button" class="anel-modal-close" aria-label="Close">&times;</button>
-        <span class="modal-kicker">ANEL TRIPS BOOKING</span>
-        <h2>Fly to ${escapeHTML(country.name)}</h2>
-        <p class="modal-desc">
-          Capital: ${escapeHTML(country.capital)} · Best season: ${escapeHTML(country.bestTime)}
-        </p>
-        <form id="bookingForm">
-          <div class="form-group">
-            <label for="bkName">Passenger Full Name</label>
-            <input type="text" id="bkName" required placeholder="Your full name" value="${
-              session ? escapeHTML(session.fullName) : ""
-            }">
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label for="bkDepart">Departure Date</label>
-              <input type="date" id="bkDepart" required value="${departDefault}">
     const draft = {
       passenger_name: user ? user.full_name : "",
       passenger_email: user && user.email ? user.email : "",
@@ -844,9 +667,6 @@
                 <input type="email" id="bkEmail" required placeholder="you@example.com" value="${escapeHTML(draft.passenger_email)}">
               </div>
             </div>
-            <div class="form-group">
-              <label for="bkReturn">Return Date</label>
-              <input type="date" id="bkReturn" required value="${returnDefault}">
             <div class="form-row">
               <div class="form-group">
                 <label for="bkDepart">Departure Date</label>
@@ -857,8 +677,6 @@
                 <input type="date" id="bkReturn" required value="${draft.return_date}">
               </div>
             </div>
-          </div>
-          <div class="form-row">
             <div class="form-row">
               <div class="form-group">
                 <label for="bkTravelers">Travelers</label>
@@ -945,32 +763,14 @@
             </div>
 
             <div class="form-group">
-              <label for="bkTravelers">Travelers</label>
-              <select id="bkTravelers">
-                <option value="1">1 Traveler</option>
-                <option value="2">2 Travelers</option>
-                <option value="3">3 Travelers</option>
-                <option value="4">4 Travelers</option>
-              </select>
               <label for="cardHolder">Cardholder Name</label>
               <input type="text" id="cardHolder" required placeholder="Name on card" value="${escapeHTML(draft.passenger_name)}">
             </div>
 
             <div class="form-group">
-              <label for="bkCabin">Cabin Class</label>
-              <select id="bkCabin">
-                <option value="Economy">Economy</option>
-                <option value="Business">Business (1.85x)</option>
-                <option value="First Class">First Class (2.9x)</option>
-              </select>
               <label for="cardNumber">Card Number (Luhn Validated)</label>
               <input type="text" id="cardNumber" required inputmode="numeric" maxlength="19" placeholder="4242 4242 4242 4242">
             </div>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:14px;background:rgba(241,104,58,0.12);border:1px solid rgba(241,104,58,0.3);margin:14px 0;">
-            <div>
-              <small style="color:var(--text-muted);display:block;font-size:0.75rem;">Estimated Round-Trip Total</small>
-              <strong id="bkPriceDisplay" style="font-size:1.35rem;color:#fff;">$${country.flightPrice.toLocaleString()}</strong>
 
             <div class="form-row">
               <div class="form-group">
@@ -982,27 +782,9 @@
                 <input type="password" id="cardCvv" required inputmode="numeric" maxlength="4" placeholder="424">
               </div>
             </div>
-            <span style="font-size:0.78rem;color:var(--accent);font-weight:600;">Instant Confirmation</span>
-          </div>
-          <button type="submit" class="btn-full">
-            <i class="fa-solid fa-plane-up"></i> Confirm Ticket Booking
-          </button>
-        </form>
-      </div>
-    `;
 
-    const travelersEl = backdrop.querySelector("#bkTravelers");
-    const cabinEl = backdrop.querySelector("#bkCabin");
-    const priceEl = backdrop.querySelector("#bkPriceDisplay");
             <div id="payErrorBox" style="display:none;padding:10px 12px;border-radius:10px;background:rgba(239,68,68,0.18);border:1px solid rgba(239,68,68,0.45);color:#ffd5d5;font-size:0.82rem;margin-bottom:10px;"></div>
 
-    function computeTotal() {
-      const count = Number(travelersEl.value) || 1;
-      const mult = multipliers[cabinEl.value] || 1;
-      const total = Math.round(country.flightPrice * count * mult);
-      priceEl.textContent = "$" + total.toLocaleString();
-      return total;
-    }
             <div style="display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:8px;">
               <button type="button" id="backToStep1" class="btn-mini" style="padding:0 16px;border-radius:12px;">
                 <i class="fa-solid fa-arrow-left"></i> Back
@@ -1022,22 +804,11 @@
         </div>
       `;
 
-    travelersEl.onchange = computeTotal;
-    cabinEl.onchange = computeTotal;
       const cardNumEl = backdrop.querySelector("#cardNumber");
       const cardExpEl = backdrop.querySelector("#cardExpiry");
       const brandEl = backdrop.querySelector("#cardBrandBadge");
       const errEl = backdrop.querySelector("#payErrorBox");
 
-    backdrop.querySelector(".anel-modal-close").onclick = () => backdrop.classList.remove("open");
-    backdrop.querySelector("#bookingForm").onsubmit = (e) => {
-      e.preventDefault();
-      const passenger = backdrop.querySelector("#bkName").value.trim();
-      const departDate = backdrop.querySelector("#bkDepart").value;
-      const returnDate = backdrop.querySelector("#bkReturn").value;
-      const travelers = Number(travelersEl.value);
-      const cabin = cabinEl.value;
-      const totalPrice = computeTotal();
       cardNumEl.addEventListener("input", () => {
         cardNumEl.value = formatCardNumber(cardNumEl.value);
         const brand = detectCardBrand(cardNumEl.value);
@@ -1047,9 +818,6 @@
         cardExpEl.value = formatExpiry(cardExpEl.value);
       });
 
-      if (returnDate < departDate) {
-        showToast("Return date must be after departure date.", "error");
-        return;
       backdrop.querySelector("#fillTestCardBtn").onclick = () => {
         cardNumEl.value = "4242 4242 4242 4242";
         cardExpEl.value = "12/28";
@@ -1101,16 +869,6 @@
         }
       }
 
-      const record = addBooking({
-        countrySlug: country.slug,
-        countryName: country.name,
-        passenger,
-        departDate,
-        returnDate,
-        travelers,
-        cabin,
-        totalPrice
-      });
       backdrop.querySelector("#bookingPayForm").onsubmit = (e) => {
         e.preventDefault();
         submitCheckout("card");
@@ -1126,15 +884,6 @@
           <div style="width:62px;height:62px;border-radius:50%;background:rgba(34,197,94,0.18);color:var(--success);display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin:0 auto 14px;">
             <i class="fa-solid fa-check"></i>
           </div>
-          <span class="modal-kicker">BOARDING PASS ISSUED</span>
-          <h2>You're heading to ${escapeHTML(country.name)}!</h2>
-          <p class="modal-desc">Reference <strong>${escapeHTML(record.ref)}</strong> has been saved to My Trips.</p>
-          <div style="text-align:left;background:rgba(255,255,255,0.05);border:1px dashed rgba(255,255,255,0.22);border-radius:14px;padding:16px;margin:16px 0;font-size:0.86rem;">
-            <div><strong>Passenger:</strong> ${escapeHTML(passenger)}</div>
-            <div><strong>Destination:</strong> ${escapeHTML(country.name)} (${escapeHTML(country.capital)})</div>
-            <div><strong>Dates:</strong> ${escapeHTML(departDate)} → ${escapeHTML(returnDate)}</div>
-            <div><strong>Class &amp; Seats:</strong> ${escapeHTML(cabin)} · ${travelers} traveler(s)</div>
-            <div><strong>Total Paid:</strong> $${totalPrice.toLocaleString()}</div>
           <span class="modal-kicker">PAYMENT APPROVED · BOARDING PASS ISSUED</span>
           <h2>You're heading to ${escapeHTML(booking.country_name)}!</h2>
           <p class="modal-desc">
@@ -1152,7 +901,6 @@
             <div><strong>Payment:</strong> ${escapeHTML(booking.card_brand)} •••• ${escapeHTML(booking.card_last4)} · <code>${escapeHTML(booking.transaction_id)}</code></div>
             <div><strong>Total Paid:</strong> <span style="color:var(--success);font-weight:700;">$${Number(booking.total_price).toLocaleString()} USD</span></div>
           </div>
-          <button type="button" class="btn-full" id="closeSuccessBtn">Done</button>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             <button type="button" class="btn-mini" id="printReceiptBtn" style="padding:12px;border-radius:12px;">
               <i class="fa-solid fa-print"></i> Print Receipt
@@ -1163,8 +911,6 @@
       `;
       backdrop.querySelector(".anel-modal-close").onclick = () => backdrop.classList.remove("open");
       backdrop.querySelector("#closeSuccessBtn").onclick = () => backdrop.classList.remove("open");
-      showToast(`Ticket ${record.ref} booked for ${country.name}!`, "success");
-    };
       backdrop.querySelector("#printReceiptBtn").onclick = () => window.print();
     }
 
@@ -1181,7 +927,6 @@
         <div class="footer-inner">
           <div>
             <strong style="color:#fff;letter-spacing:1.5px;">ANEL <span style="color:var(--accent)">TRIPS</span></strong>
-            <span style="margin-left:10px;">· Created by Anas El Khadiri · Upgraded Edition</span>
             <span style="margin-left:10px;">· Full-Stack Edition (FastAPI + SQLite) · By Anas El Khadiri</span>
           </div>
           <div class="footer-links">
@@ -1189,7 +934,6 @@
             <a href="index.html#destinations">Destinations</a>
             <a href="contacts.html">Contacts</a>
             <a href="about-us.html">About Us</a>
-            <a href="login.html">Log In</a>
             <a href="admin.html">Admin</a>
             <a href="/docs" target="_blank" rel="noopener">API Docs</a>
           </div>
@@ -1210,19 +954,16 @@
     renderFooter,
     showToast,
     escapeHTML,
-    getSession,
     getSession: () => state.user,
     getHealth: () => state.health,
     registerUser,
     loginUser,
     loginDemo,
-    clearSession,
     clearSession: logoutUser,
     resetPassword,
     getSavedSlugs,
     toggleSaved,
     getBookings,
-    addBooking,
     cancelBooking,
     getSubscriber,
     subscribeNewsletter,
